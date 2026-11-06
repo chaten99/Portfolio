@@ -1,16 +1,133 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", "Poppins", ui-sans-serif, sans-serif;
+  --color-brand: #1cd8d2;
+  --color-brand-2: #00bf8f;
+  --color-brand-3: #302b63;
+  --color-ink: #050507;
+}
+
+html {
+  background: var(--color-ink);
+}
+
 body {
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-sans);
+  background: var(--color-ink);
+  color: #fff;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #000;
 }
 
 h1,
-h2 {
-  font-family: "Roboto", sans-serif;
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 @layer utilities {
   .gradient {
     background: linear-gradient(-45deg, #302b63, #00bf8f, #1cd8d2);
+  }
+
+  .text-gradient-brand {
+    background: linear-gradient(90deg, #1cd8d2, #00bf8f 50%, #8b7cf6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* GSAP SplitText pieces need inline-block to transform. */
+.split-char,
+.split-word {
+  display: inline-block;
+  will-change: transform;
+}
+.split-line {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.footer-char {
+  background: linear-gradient(180deg, #ffffff 10%, rgba(28, 216, 210, 0.35) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* React Bits — ShinyText */
+.shiny-text {
+  color: rgba(255, 255, 255, 0.55);
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0) 60%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shine 3s linear infinite;
+}
+@keyframes shine {
+  0% {
+    background-position: 100%;
+  }
+  100% {
+    background-position: -100%;
+  }
+}
+
+/* CSS marquee (testimonials) */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes scrollcue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+/* Film grain overlay */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.mask-fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .shiny-text {
+    animation: none;
   }
 }

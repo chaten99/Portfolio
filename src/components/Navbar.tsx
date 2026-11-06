@@ -1,88 +1,95 @@
 import { useEffect, useRef, useState } from "react";
 import OverlayMenu from "./OverlayMenu";
 import Logo from "../assets/Logo.png";
-import { FiMenu } from "react-icons/fi";
-export default function Navbar() {
-    const [menuOpen, setMenuOpen] = useState<boolean>(false);
-    const [visible, setVisible] = useState<boolean>(true);
-    const [forceVisible, setForceVisible] = useState<boolean>(false);
+import Magnet from "./reactbits/Magnet";
+import { gsap, useGSAP } from "../lib/gsap";
 
-    const lastScrollY = useRef<number>(0);
-    const timerId = useRef<ReturnType<typeof setTimeout> | null>(null);
+export default function Navbar({ ready }: { ready: boolean }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const lastY = useRef(0);
 
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      setHidden(y > lastY.current && y > window.innerHeight * 0.6);
+      lastY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-    useEffect(() => {
-        const homeSection = document.querySelector('#home');
-        const observer = new IntersectionObserver(([entry]) =>{
-            if(entry.isIntersecting){
-                setForceVisible(true);
-                setVisible(true);
-            } else {
-                setForceVisible(false);
-            }
-        }, {threshold: 0.1});
-        if(homeSection) observer.observe(homeSection);
-        
-        return () => {
-            if(homeSection) observer.unobserve(homeSection);
-        }
-    }, []);
+  useGSAP(
+    () => {
+      if (!ready) {
+        gsap.set(".nav-item", { yPercent: -150, opacity: 0 });
+        return;
+      }
+      gsap.to(".nav-item", {
+        yPercent: 0,
+        opacity: 1,
+        duration: 1,
+        stagger: 0.08,
+        delay: 0.6,
+        ease: "power4.out",
+      });
+    },
+    { scope: navRef, dependencies: [ready] },
+  );
 
-    useEffect(() => {
-        const handleScroll = () => {
-            if(forceVisible){
-                setVisible(true);
-                return ;
-            }
-            const currentScrollY = window.scrollY;
-            if(currentScrollY > lastScrollY.current){
-                setVisible(false);
-            } else {
-                setVisible(true);
-                if(timerId.current) clearTimeout(timerId.current);
+  return (
+    <>
+      <nav
+        ref={navRef}
+        className={`fixed left-0 top-0 z-50 w-full transition-transform duration-500 ease-out ${
+          hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
+        }`}
+      >
+        <div
+          className={`mx-auto flex items-center justify-between px-5 py-4 transition-all duration-500 md:px-10 ${
+            scrolled ? "bg-ink/60 backdrop-blur-xl" : ""
+          }`}
+        >
+          <a href="#home" className="nav-item flex items-center gap-2" aria-label="Back to top">
+            <img src={Logo} alt="" className="pointer-events-none h-10 w-10 select-none md:h-11 md:w-11" />
+            <span className="hidden font-display text-2xl font-bold tracking-tight text-white sm:block">
+              Chaten
+            </span>
+          </a>
 
-                timerId.current = setTimeout(() => {
-                    setVisible(false);
-                }, 3000)
-            }
-            lastScrollY.current = currentScrollY;
-        }
-        window.addEventListener("scroll", handleScroll, {passive: true});
+          <div className="nav-item lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+            <Magnet padding={30} strength={4}>
+              <button
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+                className="group flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium uppercase tracking-[0.2em] text-white backdrop-blur-md transition-colors hover:border-brand/60"
+              >
+                <span className="flex flex-col gap-[5px]">
+                  <span className="block h-px w-5 bg-white transition-all group-hover:w-3" />
+                  <span className="block h-px w-5 bg-white" />
+                </span>
+                Menu
+              </button>
+            </Magnet>
+          </div>
 
-        return () => {
-            window.removeEventListener("scroll", handleScroll);
-            if(timerId.current) clearTimeout(timerId.current);
-        }
-    }, [forceVisible]);
-
-
-    return (
-        <>
-            <nav className={`fixed top-0 left-0 w-full flex items-center justify-between px-6 py-4 z-50 transition-transform duration-300 ${visible ? "translate-y-0" : "-translate-y-full"}`}>
-                <div className="flex items-center space-x-2">
-                    <img src={Logo} alt="Logo" className="w-12 h-12 select-none pointer-events-none"/>
-                    <div className="text-3xl font-bold text-white hidden sm:block -ml-1">
-                        Chaten
-                    </div>
-                </div>
-                <div className="block lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2">
-                    <button onClick={() => {
-                        setMenuOpen(true)
-                    }}
-                    className="text-white text-3xl focus:outline-none" aria-label="Open Menu">
-                        <FiMenu />
-                    </button>
-                </div>
-
-                <div className="hidden lg:block">
-                    <a href="#contact"
-                    className="bg-gradient-to-r from-pink-500 to-blue-500 text-white px-5 py-2 rounded-full font-medium shadow-lg hover:opacity-90 transition-opacity duration-300">
-                        Reach Out
-                    </a>
-                </div>
-
-            </nav>
-            <OverlayMenu isOpen = {menuOpen} onClose= {() => setMenuOpen(false)}/>
-        </>
-    )
+          <div className="nav-item hidden lg:block">
+            <Magnet padding={30} strength={4}>
+              <a
+                href="#contact"
+                className="group relative inline-flex overflow-hidden rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-black"
+              >
+                <span className="relative z-10">Reach Out</span>
+                <span className="absolute inset-0 translate-y-full rounded-full bg-linear-to-r from-brand to-brand-2 transition-transform duration-500 ease-out group-hover:translate-y-0" />
+              </a>
+            </Magnet>
+          </div>
+        </div>
+      </nav>
+      <OverlayMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+    </>
+  );
 }

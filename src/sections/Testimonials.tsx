@@ -2,7 +2,8 @@ import m1 from "../assets/m1.png";
 import m2 from "../assets/m2.png";
 import w1 from "../assets/w1.png";
 import w2 from "../assets/w2.png";
-import { motion } from "framer-motion";
+import { FaQuoteLeft } from "react-icons/fa6";
+import SectionHeading from "../components/SectionHeading";
 
 type Testimonial = {
   name: string;
@@ -42,46 +43,64 @@ const testimonials: Testimonial[] = [
   },
 ];
 
+function Card({ t }: { t: Testimonial }) {
+  return (
+    <figure className="mx-3 flex w-[320px] shrink-0 flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-xl transition-colors duration-300 hover:border-brand/40 hover:bg-white/[0.06] sm:w-[400px] md:mx-4">
+      <FaQuoteLeft className="text-2xl text-brand/70" />
+      <blockquote className="mt-5 flex-1 text-base leading-relaxed text-white/75">
+        {t.review}
+      </blockquote>
+      <figcaption className="mt-7 flex items-center gap-4 border-t border-white/10 pt-5">
+        <img
+          src={t.image}
+          alt=""
+          loading="lazy"
+          className="h-12 w-12 rounded-full border border-white/20 object-cover"
+        />
+        <div>
+          <p className="font-display font-semibold text-white">{t.name}</p>
+          <p className="text-sm text-white/45">{t.role}</p>
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Row({ items, reverse }: { items: Testimonial[]; reverse?: boolean }) {
+  // Two copies so the -50% loop is seamless.
+  const loop = [...items, ...items];
+  return (
+    <div className="marquee overflow-hidden mask-fade-x">
+      <div
+        className={`marquee-track flex w-max py-2 ${reverse ? "marquee-reverse" : ""}`}
+        style={{ ["--marquee-duration" as string]: "45s" }}
+      >
+        {loop.map((t, i) => (
+          <div key={`${t.name}-${i}`} aria-hidden={i >= items.length}>
+            <Card t={t} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Testimonials() {
+  const doubled = [...testimonials, ...testimonials];
   return (
     <section
       id="testimonials"
-      className="relative min-h-screen bg-black text-white flex flex-col items-center justify-center px-6 py-20"
+      className="relative overflow-hidden bg-ink py-28 text-white md:py-40"
     >
-      <motion.h2
-        className="text-4xl font-bold mb-16 text-center"
-        initial={{ opacity: 0, y: -50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-      >
-        What People Say About Chaten
-      </motion.h2>
+      <div className="pointer-events-none absolute -left-40 top-1/4 h-[420px] w-[420px] rounded-full bg-brand-3 opacity-40 blur-[160px]" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-10 max-w-6xl w-full">
-        {testimonials.map((t, i) => (
-          <motion.div
-            key={`${t.name}-${i}`}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: i * 0.15 }}
-            viewport={{ once: true }}
-            className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-6 flex flex-col items-center text-center transform transition duration-500 hover:scale-105 hover:-rotate-1"
-          >
-            <img
-              src={t.image}
-              alt={t.name}
-              className="w-20 h-20 rounded-full border-2 border-white/40 mb-4 object-cover"
-              loading="lazy"
-            />
+      <div className="relative z-10 mx-auto mb-16 w-full max-w-7xl px-5 md:mb-24 md:px-10">
+        <SectionHeading index="07" eyebrow="Kind Words" title="What People Say" />
+      </div>
 
-            <p className="text-gray-200 italic mb-4">{t.review}</p>
-
-            <h3 className="text-lg font-semibold">{t.name}</h3>
-
-            <p className="text-sm text-gray-400">{t.role}</p>
-          </motion.div>
-        ))}
+      <div className="relative z-10 space-y-6">
+        <Row items={doubled} />
+        <Row items={[...doubled].reverse()} reverse />
       </div>
     </section>
   );

@@ -1,5 +1,9 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
 import { FaGraduationCap } from "react-icons/fa6";
+import { FiArrowRight } from "react-icons/fi";
+import SectionHeading from "../components/SectionHeading";
+import SpotlightCard from "../components/reactbits/SpotlightCard";
+import { gsap, useGSAP, prefersReducedMotion } from "../lib/gsap";
 
 type EducationItem = {
   institution: string;
@@ -33,66 +37,133 @@ const educationList: EducationItem[] = [
 ];
 
 export default function Education() {
+  const rootRef = useRef<HTMLElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 1024px)", () => {
+        const track = trackRef.current;
+        if (!track) return;
+        const distance = () => track.scrollWidth - window.innerWidth;
+
+        const tween = gsap.to(track, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        gsap.to(".edu-progress", {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        // Each card tilts into place as it travels across the screen.
+        gsap.utils.toArray<HTMLElement>(".edu-card").forEach((card) => {
+          gsap.fromTo(
+            card,
+            { rotateY: -18, scale: 0.9, opacity: 0.4 },
+            {
+              rotateY: 0,
+              scale: 1,
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: card,
+                containerAnimation: tween,
+                start: "left right",
+                end: "center 60%",
+                scrub: true,
+              },
+            },
+          );
+        });
+      });
+
+      mm.add("(max-width: 1023px)", () => {
+        gsap.utils.toArray<HTMLElement>(".edu-card").forEach((card) => {
+          gsap.from(card, {
+            y: 60,
+            opacity: 0,
+            duration: 1,
+            scrollTrigger: { trigger: card, start: "top 88%", once: true },
+          });
+        });
+      });
+    },
+    { scope: rootRef },
+  );
+
   return (
     <section
       id="education"
-      className="relative bg-black text-white overflow-hidden py-20 md:py-28"
+      ref={rootRef}
+      className="relative overflow-hidden bg-ink py-28 text-white md:py-40 lg:flex lg:h-svh lg:items-center lg:py-0"
     >
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-20 right-1/4 w-[400px] h-[400px] rounded-full bg-gradient-to-r from-[#302b63] via-[#00bf8f] to-[#1cd8d2] opacity-[0.06] blur-[160px] animate-pulse" />
-        <div className="absolute bottom-0 left-1/4 w-[350px] h-[350px] rounded-full bg-gradient-to-r from-[#1cd8d2] to-[#302b63] opacity-[0.05] blur-[140px] animate-pulse delay-700" />
-      </div>
+      <div className="pointer-events-none absolute right-1/4 top-0 h-[460px] w-[460px] rounded-full bg-brand-3 opacity-40 blur-[170px]" />
 
-      <div className="relative z-10 max-w-6xl w-full mx-auto px-6 md:px-10 lg:px-12">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: -28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          viewport={{ once: true, amount: 0.4 }}
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#1cd8d2] mb-3">
-            Academic Background
+      <div
+        ref={trackRef}
+        className="relative z-10 flex flex-col gap-6 px-5 md:px-10 lg:w-max lg:flex-row lg:items-center lg:gap-10 lg:px-[8vw]"
+        style={{ perspective: 1200 }}
+      >
+        <div className="mb-8 shrink-0 lg:mb-0 lg:w-[34vw] lg:pr-10">
+          <SectionHeading index="05" eyebrow="Academic Background" title="Education" />
+          <p className="mt-6 max-w-sm text-white/50">
+            Where I built my foundations in computer science, AI and software
+            engineering.
           </p>
-          <h2 className="text-4xl sm:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#1cd8d2] via-[#00bf8f] to-[#302b63]">
-            Education
-          </h2>
-          <div className="mt-4 mx-auto h-[3px] w-16 rounded-full bg-gradient-to-r from-[#1cd8d2] via-[#00bf8f] to-[#302b63]" />
-        </motion.div>
+          <p className="mt-8 hidden items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/40 lg:flex">
+            Keep scrolling <FiArrowRight className="text-brand" />
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {educationList.map((item, i) => (
-            <motion.article
-              key={item.institution}
-              className="group relative rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.08] p-6 sm:p-7 shadow-xl shadow-black/30 transition-colors duration-300 hover:bg-white/[0.08] hover:border-white/[0.15]"
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: i * 0.12, ease: "easeOut" }}
-              viewport={{ once: true, amount: 0.2 }}
-            >
-              <div className="absolute top-0 left-6 right-6 h-[2px] rounded-full bg-gradient-to-r from-[#1cd8d2] via-[#00bf8f] to-[#302b63] opacity-60" />
-
-              <div className="mb-5 flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-[#1cd8d2]/20 to-[#00bf8f]/10 border border-[#1cd8d2]/20">
-                <FaGraduationCap className="text-[#1cd8d2] text-xl" />
+        {educationList.map((item, i) => (
+          <div key={item.institution} className="edu-card shrink-0 lg:w-[38vw] xl:w-[34vw]">
+            <SpotlightCard className="flex h-full flex-col p-7 sm:p-10 lg:min-h-[58vh]">
+              <div className="flex items-start justify-between">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10">
+                  <FaGraduationCap className="text-2xl text-brand" />
+                </div>
+                <span className="font-display text-7xl font-extrabold leading-none text-outline lg:text-8xl">
+                  0{i + 1}
+                </span>
               </div>
 
-              <span className="inline-block rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1 text-xs font-medium text-[#1cd8d2] mb-4">
+              <span className="mt-10 inline-block w-fit rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-brand">
                 {item.duration}
               </span>
-              <h3 className="text-lg font-bold text-white mb-1 leading-snug">
+              <h3 className="mt-5 font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
                 {item.institution}
               </h3>
-
-              <p className="text-sm font-medium text-white/70 mb-4">
-                {item.degree}
-              </p>
-
-              <p className="text-sm text-white/55 leading-relaxed">
+              <p className="mt-2 font-medium text-white/70">{item.degree}</p>
+              <p className="mt-auto pt-8 leading-relaxed text-white/50">
                 {item.description}
               </p>
-            </motion.article>
-          ))}
-        </div>
+            </SpotlightCard>
+          </div>
+        ))}
+      </div>
+
+      <div className="absolute bottom-10 left-[8vw] right-[8vw] z-10 hidden h-px bg-white/10 lg:block">
+        <div className="edu-progress h-full origin-left scale-x-0 bg-gradient-to-r from-brand to-brand-2" />
       </div>
     </section>
   );

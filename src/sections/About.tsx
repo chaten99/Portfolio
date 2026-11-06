@@ -1,111 +1,146 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { FiArrowUpRight } from "react-icons/fi";
 import p from "../assets/p.jpg";
+import SectionHeading from "../components/SectionHeading";
+import ScrollReveal from "../components/reactbits/ScrollReveal";
+import SpotlightCard from "../components/reactbits/SpotlightCard";
+import TiltedCard from "../components/reactbits/TiltedCard";
+import Magnet from "../components/reactbits/Magnet";
+import { gsap, useGSAP, prefersReducedMotion } from "../lib/gsap";
 
-type Stat = {
-  label: string;
-  value: string;
-}
+const stats = [
+  { label: "Focus", value: "Performance & Optimization" },
+  { label: "Specialization", value: "Full Stack Development" },
+  { label: "Year", value: "Second Year Student" },
+];
 
 export default function About() {
-  const stats: Stat[] = [
-    { label: "Focus", value: "Performance & Optimization" },
-    { label: "Specialization", value: "Full Stack Development" },
-    { label: "Year", value: "Second Year Student" },
-  ];
+  const rootRef = useRef<HTMLElement | null>(null);
 
-  const glows: string[] = [
-    "-top-10 -left-10 w-[360px] h-[360px] opacity-20 blur-[120px]",
-    "bottom-0 right-10 w-[420px] h-[420px] opacity-20 blur-[140px] delay-300",
-    "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[220px] h-[220px] opacity-10 blur-[100px]",
-  ];
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+
+      gsap.fromTo(
+        ".about-photo",
+        { clipPath: "inset(100% 0% 0% 0%)" },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 1.4,
+          ease: "expo.inOut",
+          scrollTrigger: { trigger: ".about-photo", start: "top 85%", once: true },
+        },
+      );
+      gsap.fromTo(
+        ".about-photo img",
+        { scale: 1.4 },
+        {
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: ".about-photo", start: "top bottom", end: "bottom top", scrub: true },
+        },
+      );
+      gsap.from(".about-stat", {
+        y: 60,
+        opacity: 0,
+        duration: 1,
+        stagger: 0.12,
+        scrollTrigger: { trigger: ".about-stats", start: "top 88%", once: true },
+      });
+      gsap.from(".about-cta", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        scrollTrigger: { trigger: ".about-ctas", start: "top 92%", once: true },
+      });
+    },
+    { scope: rootRef },
+  );
+
   return (
     <section
       id="about"
-      className="min-h-screen w-full flex items-center justify-center relative bg-black text-white overflow-hidden"
+      ref={rootRef}
+      className="relative w-full overflow-hidden bg-ink py-28 text-white md:py-40"
     >
-      <div className="absolute inset-0 pointer-events-none">
-        {glows.map((c, i) => (
-          <div
-            key={i}
-            className={`absolute rounded-full bg-gradient-to-r from-[#302b63] via-[#00bf8f] to-[#1cd8d2] animate-pulse ${c}`}
-          />
-        ))}
-      </div>
+      <div className="pointer-events-none absolute -left-40 top-20 h-[420px] w-[420px] rounded-full bg-brand-3 opacity-30 blur-[160px]" />
+      <div className="pointer-events-none absolute -right-20 bottom-10 h-[360px] w-[360px] rounded-full bg-brand-2 opacity-10 blur-[150px]" />
 
-      <div className="relative z-10 max-w-6xl w-full mx-auto px-6 md:px-10 lg:px-12 py-20 flex flex-col gap-12">
-        <motion.div
-          className="flex flex-col md:flex-row items-center md:items-stretch gap-8"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true, amount: 0.4 }}
-        >
-          <motion.div
-            className="relative w-[160px] h-[160px] md:w-[200px] md:h-[200px] rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-[#1cd8d2]/20 to-[#302b63]/20
-          border border-[#1cd8d2]/25"
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 10 }}
-          >
-            <img src={p} alt="Profile Image" className="absolute inset-0" />
-          </motion.div>
-          <div className="flex-1 flex flex-col justify-center text-center md:text-left">
-            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#1cd8d2] via-[#00bf8f] to-[#1cd8d2]">
-              Chaten
-            </h2>
-            <p className="mt-2 text-lg sm:text-xl text-white/90 font-semibold">
-              Software Developer
-            </p>
-            <p className="mt-4 text-gray-300 leading-relaxed text-base sm:text-lg max-w-2xl md:max-w-3xl">
-              I am a software developer with a passion for creating innovative
-              and efficient solutions. With experience in various programming
-              languages and frameworks, I enjoy tackling complex problems and
-              continuously learning new technologies. My goal is to contribute
-              to impactful projects that make a difference in people's lives.
-            </p>
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-xl">
-              {stats.map((item, i) => (
-                <motion.div
-                  key={i}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center"
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 * i, duration: 0.4 }}
-                  viewport={{ once: true, amount: 0 }}>
-                  <div className="text-sm text-gray-400">
-                    {item.label}
-                  </div>
-                  <div className="text-base font-semibold">
-                    {item.value}
-                  </div>
-                </motion.div>
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 md:px-10">
+        <SectionHeading index="01" eyebrow="About Me" title="Who I Am" />
+
+        <div className="mt-16 grid grid-cols-1 gap-12 lg:mt-24 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <TiltedCard className="mx-auto w-full max-w-[340px] lg:sticky lg:top-28" maxTilt={10}>
+              <div className="about-photo relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-white/5">
+                <img src={p} alt="Chaten" className="h-full w-full object-cover" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5" style={{ transform: "translateZ(40px)" }}>
+                  <p className="font-display text-2xl font-bold">Chaten</p>
+                  <p className="text-sm text-brand">Software Developer</p>
+                </div>
+              </div>
+            </TiltedCard>
+          </div>
+
+          <div className="lg:col-span-8">
+            <ScrollReveal
+              highlight={["innovative", "efficient", "complex", "impactful"]}
+              className="font-display text-2xl font-semibold leading-[1.35] text-white sm:text-3xl md:text-4xl lg:text-[2.6rem]"
+            >
+              I am a software developer with a passion for creating innovative and efficient solutions. I enjoy tackling complex problems, continuously learning new technologies, and contributing to impactful projects that make a difference in people's lives.
+            </ScrollReveal>
+
+            <div className="mt-10 grid gap-6 text-base leading-relaxed text-white/60 sm:text-lg md:grid-cols-2">
+              <p>
+                I'm a Full-Stack Developer passionate about Problem Solving,
+                Optimization, and Performance. Currently in my second year of
+                Computer Applications.
+              </p>
+              <p>
+                I love turning complex problems into simple, elegant solutions —
+                and transforming ideas into scalable, high-performance
+                applications.
+              </p>
+            </div>
+
+            <div className="about-stats mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {stats.map((s, i) => (
+                <SpotlightCard key={s.label} className="about-stat p-6">
+                  <span className="font-display text-xs font-semibold text-brand">
+                    0{i + 1}
+                  </span>
+                  <p className="mt-6 text-xs uppercase tracking-[0.25em] text-white/40">
+                    {s.label}
+                  </p>
+                  <p className="mt-2 font-display text-lg font-semibold leading-snug text-white">
+                    {s.value}
+                  </p>
+                </SpotlightCard>
               ))}
             </div>
-            <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center md:justify-start">
-              <a href="#projects" className="inline-flex items-center justify-center rounded-lg bg-white text-black font-semibold px-5 py-3 hover:bg-gray-200 transition">
-                View Projects
-              </a>
-              <a href="#contact" className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white px-5 py-3 hover:bg-white/20 transition">
-                Get in Touch
-              </a>
+
+            <div className="about-ctas mt-10 flex flex-wrap gap-4">
+              <Magnet padding={30} strength={4} className="about-cta">
+                <a
+                  href="#projects"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-black transition-colors hover:bg-brand"
+                >
+                  View Projects <FiArrowUpRight />
+                </a>
+              </Magnet>
+              <Magnet padding={30} strength={4} className="about-cta">
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3 font-semibold text-white transition-colors hover:border-brand hover:text-brand"
+                >
+                  Get in Touch
+                </a>
+              </Magnet>
             </div>
           </div>
-        </motion.div>
-        <motion.div className="text-center md:text-left"
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true, amount: 0.4 }}
-        >
-          <h3 className="text-2xl sm:text-3xl font-bold text-white mb-3">
-            About Me
-          </h3>
-          <p className="text-gray-300 leading-relaxed text-base sm:text-lg">
-            I'm a Full-Stack Developer passionate about Problem Solving, Optimization, and Performance. Currently in my second year of Computer Applications.
-          </p>
-          <p className="mt-4 text-gray-400 text-base sm:text-lg">
-            I love turning complex problems into simple, elegant solutions — and transforming ideas into scalable, high-performance applications.
-          </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

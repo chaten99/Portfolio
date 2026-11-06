@@ -1,84 +1,127 @@
+import { useRef } from "react";
 import { FaXTwitter, FaGithub, FaLinkedin } from "react-icons/fa6";
-import type { IconType } from "react-icons";
-import type { Variants } from "framer-motion";
-import {motion} from 'framer-motion';
+import { FiArrowUp } from "react-icons/fi";
+import Magnet from "../components/reactbits/Magnet";
+import { MUSIC_CREDIT } from "../data/playlist";
+import { gsap, SplitText, useGSAP, prefersReducedMotion } from "../lib/gsap";
+import { scrollToTarget, useLenis } from "../lib/lenis-context";
 
-type Social = {
-  Icon: IconType;
-  label: string;
-  href: string;
-};
-const socials: Social[] = [
+const socials = [
   { Icon: FaXTwitter, label: "X", href: "https://x.com/chaten_toor" },
-  {
-    Icon: FaLinkedin,
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/chaten",
-  },
+  { Icon: FaLinkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/chaten" },
   { Icon: FaGithub, label: "GitHub", href: "https://github.com/chaten99" },
 ];
 
-const glowVariants: Variants = {
-  initial: { scale: 1, y: 0, filter: "drop-shadow(0 0 0 rgba(0,0,0,0))" },
-  hover: {
-    scale: 1.2,
-    y: -3,
-    filter:
-      "drop-shadow(0 0 6px rgba(13, 88, 204, 0.9)) drop-shadow(0 0 18px rgba(16, 185, 129, 0.8))",
-    transition: { type: "spring", stiffness: 300, damping: 15 },
-  },
-  tap: {
-    scale: 0.95,
-    y: 0,
-    transition: { duration: 0.08 },
-  },
-};
-
-
+const nav = ["About", "Skills", "Projects", "Experience", "Contact"];
 
 export default function Footer() {
-  return (
-  <footer className="relative overflow-hidden bg-black">
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_70%_35%,rgba(13,88,202,0.35),transparent_70%)]"/>
-    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_55%_at_30%_70%,rgba(16,185,129,0.30),transparent_70%)]"/>
-    <motion.div initial={{opacity: 0, y: 30}}
-    whileInView={{opacity: 1, y: 0}}
-    transition={{duration: 0.8}}
-    className="relative z-10 px-4 sm:px-8 lg:px-10 py-16 md:py-20 flex flex-col items-center text-center space-y-6">
-      <h1 className="font-semibold leading-none text-white text-center select-none "
-      style={{
-        fontSize: "clamp(3rem, 5vw, 14rem)",
-        letterSpacing: "0.02em",
-        lineHeight: 0.9,
-        padding: "0 3vw",
-        whiteSpace: "nowrap",
-        textShadow: "0 2px 18px rgba(0,0,0,0.45)"
-      }}>
-        Chaten
-      </h1>
-      <div className="h-[3px] w-24 md:w-32 rounded-full bg-gradient-to-r from-[#0d58cc] via-cyan-300 to-emerald-400"/>
-      <div className="flex gap-5 text-2xl md:text-3xl">
-        {socials.map(({Icon, label, href}) => (
-          <motion.a href={href} 
-          key={label}
-          aria-label={label}
-          target="_blank"
-          rel="noopener noreferrer"
-          variants={glowVariants}
-          initial="initial"
-          whileHover="hover"
-          whileTap="tap"
-          className="text-gray-300 transition-colors duration-200 inline-flex items-center justify-center"> 
-            <Icon />
-          </motion.a>
-        ))}
+  const rootRef = useRef<HTMLElement | null>(null);
+  const lenis = useLenis();
 
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const split = SplitText.create(".footer-name", {
+        type: "chars",
+        mask: "chars",
+        charsClass: "footer-char",
+      });
+      gsap.from(split.chars, {
+        yPercent: 110,
+        duration: 1.2,
+        stagger: 0.06,
+        ease: "expo.out",
+        scrollTrigger: { trigger: ".footer-name", start: "top 95%", once: true },
+      });
+      gsap.from(".footer-fade", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.08,
+        scrollTrigger: { trigger: rootRef.current, start: "top 85%", once: true },
+      });
+      return () => split.revert();
+    },
+    { scope: rootRef },
+  );
+
+  return (
+    <footer ref={rootRef} className="relative overflow-hidden border-t border-white/10 bg-ink text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_70%_100%,rgba(28,216,210,0.18),transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_55%_at_20%_100%,rgba(48,43,99,0.6),transparent_70%)]" />
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-20 md:px-10">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+          <div className="footer-fade">
+            <p className="text-xs uppercase tracking-[0.3em] text-white/40">Menu</p>
+            <ul className="mt-4 space-y-2">
+              {nav.map((n) => (
+                <li key={n}>
+                  <a href={`#${n.toLowerCase()}`} className="text-white/70 transition-colors hover:text-brand">
+                    {n}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="footer-fade">
+            <p className="text-xs uppercase tracking-[0.3em] text-white/40">Socials</p>
+            <div className="mt-4 flex gap-5 text-2xl">
+              {socials.map(({ Icon, label, href }) => (
+                <Magnet key={label} padding={20} strength={2.5}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="block text-white/60 transition-colors hover:text-brand"
+                  >
+                    <Icon />
+                  </a>
+                </Magnet>
+              ))}
+            </div>
+            <p className="mt-6 max-w-xs italic text-white/50">
+              “Success is when preparation meets opportunity.”
+            </p>
+          </div>
+          <div className="footer-fade flex md:justify-end">
+            <Magnet padding={40} strength={3}>
+              <button
+                onClick={() => scrollToTarget(lenis, 0)}
+                aria-label="Back to top"
+                className="group flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full border border-white/15 text-xs uppercase tracking-[0.2em] text-white/70 transition-colors hover:border-brand hover:text-brand"
+              >
+                <FiArrowUp className="text-xl transition-transform duration-300 group-hover:-translate-y-1" />
+                Top
+              </button>
+            </Magnet>
+          </div>
+        </div>
+
+        <h2
+          className="footer-name mt-16 select-none whitespace-nowrap text-center font-display text-[min(11vw,9.25rem)] font-extrabold uppercase leading-[0.85] tracking-tighter"
+          aria-label="Chaten"
+        >
+          Chaten
+        </h2>
+
+        <div className="footer-fade flex flex-col items-center justify-between gap-2 border-t border-white/10 py-6 text-xs text-white/40 md:flex-row">
+          <p>&copy; {new Date().getFullYear()} Chaten. All rights reserved.</p>
+          <p>Designed &amp; built with React, GSAP &amp; Lenis</p>
+        </div>
+        <p className="pb-6 text-center text-[10px] leading-relaxed text-white/30">
+          {MUSIC_CREDIT}{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-2 hover:text-white/60 hover:underline"
+          >
+            (license)
+          </a>
+        </p>
       </div>
-      <p className="text-gray-300 italic max-w-xl">
-        “Success is when preparation meets opportunity.”
-      </p>
-      <p className="text-xs text-gray-400">&copy; {new Date().getFullYear()} Chaten. All rights reserved.</p>
-    </motion.div>
-  </footer>
+    </footer>
   );
 }

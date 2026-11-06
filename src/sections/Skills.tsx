@@ -1,168 +1,140 @@
-import { useEffect, useRef, useState, type JSX } from "react";
+import { useRef, type JSX } from "react";
 import { DiJavascript, DiNodejsSmall } from "react-icons/di";
-import { FaGitAlt, FaGithub, FaReact } from "react-icons/fa6";
+import { FaGitAlt, FaGithub, FaReact, FaAws, FaDocker, FaLinux, FaHtml5, FaCss3Alt } from "react-icons/fa6";
 import {
   SiExpress,
   SiMongodb,
   SiTailwindcss,
   SiTypescript,
+  SiRedis,
+  SiSocketdotio,
+  SiPostgresql,
+  SiAntdesign,
+  SiShadcnui,
+  SiPostman,
+  SiC,
 } from "react-icons/si";
-import { TbBrandCpp } from "react-icons/tb";
-import { motion, useMotionValue } from "framer-motion";
+import { TbBrandCpp, TbStack2 } from "react-icons/tb";
+import { GiBearFace } from "react-icons/gi";
+import SectionHeading from "../components/SectionHeading";
+import { VelocityRow } from "../components/reactbits/ScrollVelocity";
+import SpotlightCard from "../components/reactbits/SpotlightCard";
+import { gsap, useGSAP, prefersReducedMotion } from "../lib/gsap";
 
-type Skill = {
-  icon: JSX.Element;
-  name: string;
-};
+type Skill = { icon: JSX.Element; name: string };
+
+const frontend: Skill[] = [
+  { icon: <FaReact />, name: "React" },
+  { icon: <SiTypescript />, name: "TypeScript" },
+  { icon: <DiJavascript />, name: "JavaScript" },
+  { icon: <TbBrandCpp />, name: "C++" },
+  { icon: <SiC />, name: "C" },
+  { icon: <SiTailwindcss />, name: "Tailwind CSS" },
+  { icon: <SiAntdesign />, name: "Ant Design" },
+  { icon: <SiShadcnui />, name: "ShadCN UI" },
+  { icon: <GiBearFace />, name: "Zustand" },
+  { icon: <FaHtml5 />, name: "HTML5" },
+  { icon: <FaCss3Alt />, name: "CSS3" },
+];
+
+const backend: Skill[] = [
+  { icon: <DiNodejsSmall />, name: "Node.js" },
+  { icon: <SiExpress />, name: "Express" },
+  { icon: <SiSocketdotio />, name: "Socket.IO" },
+  { icon: <TbStack2 />, name: "BullMQ" },
+  { icon: <SiMongodb />, name: "MongoDB" },
+  { icon: <SiPostgresql />, name: "PostgreSQL" },
+  { icon: <SiRedis />, name: "Redis" },
+  { icon: <FaAws />, name: "AWS S3" },
+  { icon: <FaDocker />, name: "Docker" },
+  { icon: <SiPostman />, name: "Postman" },
+  { icon: <FaLinux />, name: "Linux" },
+  { icon: <FaGitAlt />, name: "Git" },
+  { icon: <FaGithub />, name: "GitHub" },
+];
+
+const groups = [
+  {
+    title: "Frontend",
+    text: "Reusable React components with custom hooks, Tailwind CSS, Ant Design, ShadCN UI and Zustand.",
+  },
+  {
+    title: "Backend",
+    text: "REST APIs, JWT & OAuth 2.0 auth, Socket.IO real-time systems and BullMQ background jobs.",
+  },
+  {
+    title: "Data & Cloud",
+    text: "MongoDB, PostgreSQL and Redis caching, with storage on AWS S3 and Docker for tooling.",
+  },
+];
+
+function Chip({ s }: { s: Skill }) {
+  return (
+    <div className="mx-3 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-4 backdrop-blur-md transition-colors duration-300 hover:border-brand/60 hover:bg-brand/10 md:mx-4 md:px-8 md:py-5">
+      <span className="text-3xl text-brand md:text-4xl">{s.icon}</span>
+      <span className="whitespace-nowrap font-display text-xl font-semibold text-white md:text-2xl">
+        {s.name}
+      </span>
+    </div>
+  );
+}
 
 export default function Skills() {
-  const skills: Skill[] = [
-    { icon: <TbBrandCpp />, name: "C++" },
-    { icon: <FaReact />, name: "React" },
-    { icon: <SiTypescript />, name: "TypeScript" },
-    { icon: <SiTailwindcss />, name: "Tailwind CSS" },
-    { icon: <DiNodejsSmall />, name: "Node.js" },
-    { icon: <SiMongodb />, name: "MongoDB" },
-    { icon: <SiExpress />, name: "Express" },
-    { icon: <DiJavascript />, name: "JavaScript" },
-    { icon: <FaGithub />, name: "GitHub" },
-    { icon: <FaGitAlt />, name: "Git" },
-  ];
+  const rootRef = useRef<HTMLElement | null>(null);
 
-  const repeated: Skill[] = [...skills, ...skills];
-
-  const [dir, setDir] = useState<number>(-1);
-  const [active, setActive] = useState<boolean>(false);
-
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const touchY = useRef<number | null>(null);
-
-  const x = useMotionValue<number>(0);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setActive(entry.isIntersecting && entry.intersectionRatio > 0.1);
-      },
-      { threshold: [0.1] }
-    );
-
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!active) return;
-
-    const onWheel = (e: WheelEvent) => {
-      setDir(e.deltaY > 0 ? -1 : 1);
-    };
-
-    const onTouchStart = (e: TouchEvent) => {
-      touchY.current = e.touches[0]?.clientY ?? null;
-    };
-
-    const onTouchMove = (e: TouchEvent) => {
-      if (touchY.current === null) return;
-
-      const currentY = e.touches[0]?.clientY ?? 0;
-      const delta = currentY - touchY.current;
-
-      setDir(delta > 0 ? 1 : -1);
-      touchY.current = currentY;
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
-
-    return () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-    };
-  }, [active]);
-
-  useEffect(() => {
-    let id: number;
-    let last = performance.now();
-    const SPEED = 80;
-
-    const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
-
-      let next = x.get() + SPEED * dir * dt;
-
-      const loop = (trackRef.current?.scrollWidth ?? 0) / 2;
-
-      if (loop) {
-        if (next <= -loop) next += loop;
-        if (next >= 0) next -= loop;
-      }
-
-      x.set(next);
-      id = requestAnimationFrame(tick);
-    };
-
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
-  }, [dir, x]);
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.from(".skill-group", {
+        y: 80,
+        opacity: 0,
+        duration: 1,
+        stagger: 0.12,
+        scrollTrigger: { trigger: ".skill-groups", start: "top 85%", once: true },
+      });
+    },
+    { scope: rootRef },
+  );
 
   return (
     <section
       id="skills"
-      ref={sectionRef}
-      className="h-1/2 w-full pb-8 flex flex-col items-center justify-center relative bg-black text-white overflow-hidden"
+      ref={rootRef}
+      className="relative w-full overflow-hidden bg-ink py-28 text-white md:py-40"
     >
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-3 opacity-25 blur-[180px]" />
 
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-0 w-[300px] h-[300px] rounded-full bg-gradient-to-r from-[#302b63] via-[#00bf8f] to-[#1cd8d2] opacity-20 blur-[120px] animate-pulse" />
-        <div className="absolute bottom-1/4 right-0 w-[300px] h-[300px] rounded-full bg-gradient-to-r from-[#302b63] via-[#00bf8f] to-[#1cd8d2] opacity-20 blur-[120px] animate-pulse delay-500" />
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 md:px-10">
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <SectionHeading index="02" eyebrow="Toolkit" title="My Skills" />
+          <p className="max-w-sm text-white/50 md:text-right">
+            Modern applications built with modern technologies. Scroll faster to
+            speed up the belts below.
+          </p>
+        </div>
       </div>
 
-      <motion.h2
-        className="text-4xl mt-5 sm:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#1cd8d2] via-[#00bf8f] to-[#302b63] z-10"
-        initial={{ opacity: 0, y: -30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-      >
-        My Skills
-      </motion.h2>
-
-      <motion.p
-        className="mt-2 mb-8 text-white/90 text-base sm:text-lg z-10"
-        initial={{ opacity: 0, y: -10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.3 }}
-      >
-        Modern Applications | Modern Technologies
-      </motion.p>
-
-      <div className="relative w-full overflow-hidden">
-        <motion.div
-          ref={trackRef}
-          className="flex gap-10 text-6xl text-[#1cd8d2]"
-          style={{ x, whiteSpace: "nowrap", willChange: "transform" }}
-        >
-          {repeated.map((s, i) => (
-            <div
-              key={`${s.name}-${i}`}
-              className="flex flex-col items-center gap-2 min-w-[120px]"
-              aria-label={s.name}
-              title={s.name}
-            >
-              <span className="hover:scale-125 transition-transform duration-300">
-                {s.icon}
-              </span>
-              <p className="text-sm">{s.name}</p>
-            </div>
+      <div className="relative z-10 mt-16 space-y-5 md:mt-24 mask-fade-x">
+        <VelocityRow baseVelocity={45} velocityFactor={1.4}>
+          {frontend.map((s) => (
+            <Chip key={s.name} s={s} />
           ))}
-        </motion.div>
+        </VelocityRow>
+        <VelocityRow baseVelocity={-45} velocityFactor={1.4}>
+          {backend.map((s) => (
+            <Chip key={s.name} s={s} />
+          ))}
+        </VelocityRow>
+      </div>
+
+      <div className="skill-groups relative z-10 mx-auto mt-20 grid w-full max-w-7xl grid-cols-1 gap-5 px-5 md:grid-cols-3 md:px-10">
+        {groups.map((g, i) => (
+          <SpotlightCard key={g.title} className="skill-group p-8">
+            <span className="font-display text-sm text-brand">0{i + 1}</span>
+            <h3 className="mt-8 font-display text-2xl font-bold">{g.title}</h3>
+            <p className="mt-3 text-white/55">{g.text}</p>
+          </SpotlightCard>
+        ))}
       </div>
     </section>
   );
