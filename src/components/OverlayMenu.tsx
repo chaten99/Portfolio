@@ -12,7 +12,7 @@ const links = [
   "Experience",
   "Education",
   "Achievements",
-  "Testimonials",
+  // "Testimonials",
   "Contact",
 ];
 

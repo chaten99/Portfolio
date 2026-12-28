@@ -2,9 +2,9 @@ import { useRef } from "react";
 import { FaGithub } from "react-icons/fa6";
 import { FiArrowUpRight } from "react-icons/fi";
 import photo1 from "../assets/photo1.png";
-import photo2 from "../assets/photo2.png";
 import img1 from "../assets/img1.png";
-import img2 from "../assets/img2.png";
+import faultLineDesktop from "../assets/faultline-desktop.png";
+import faultLineMobile from "../assets/faultline-mobile.png";
 import resumeLabDesktop from "../assets/resumelab-desktop.png";
 import resumeLabMobile from "../assets/resumelab-mobile.png";
 import SectionHeading from "../components/SectionHeading";
@@ -27,6 +27,38 @@ type Project = {
 };
 
 const projects: Project[] = [
+  {
+    name: "FaultLine",
+    tagline: "Real-Time API Monitoring & Incident Response Platform",
+    category: "API Monitoring · DevOps",
+    description:
+      "Monitors API health with scheduled HTTP and HTTPS checks, tracks uptime and response times, and helps teams manage incidents from detection through resolution.",
+    desktopImage: faultLineDesktop,
+    mobileImage: faultLineMobile,
+    tech: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Redis",
+      "BullMQ",
+      "Socket.IO",
+      "Docker",
+      "Nginx",
+      "GitHub Actions",
+      "AWS EC2",
+    ],
+    highlights: [
+      "Dedicated BullMQ workers run scheduled health checks, with Redis locks to prevent overlapping probes",
+      "Configurable failure and recovery thresholds, incident timelines, and retryable email, Slack, and webhook alerts",
+      "Redis Pub/Sub and Socket.IO stream check and incident updates to workspace dashboards",
+    ],
+    github: "https://github.com/chaten99/FaultLine",
+    demo: "https://faultline.chaten.in",
+    isLive: true,
+    accent: "#00bf8f",
+  },
   {
     name: "ResumeLab",
     tagline: "AI Resume Analyzer & Builder",
@@ -91,27 +123,6 @@ const projects: Project[] = [
     demo: "",
     isLive: false,
     accent: "#8b7cf6",
-  },
-  {
-    name: "Doc-Sign",
-    tagline: "Digital Document Signing & Management",
-    category: "Workflow · MERN",
-    description:
-      "A full-stack document management platform that streamlines document review, approval, and signing workflows with secure role-based access control.",
-    desktopImage: img2,
-    mobileImage: photo2,
-    tech: ["React", "JavaScript", "Node.js", "Express.js", "MongoDB", "Tailwind CSS"],
-    highlights: [
-      "Role-based access control for Readers, Officers, and Admins",
-      "End-to-end document review and signing workflow",
-      "Admin dashboard with complete user and document management",
-      "Secure document upload and status tracking",
-      "Responsive and intuitive user experience",
-    ],
-    github: "https://github.com/chaten99/E-Sign",
-    demo: "https://e-sign-chaten.netlify.app/",
-    isLive: true,
-    accent: "#00bf8f",
   },
 ];
 

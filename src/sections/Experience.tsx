@@ -13,7 +13,7 @@ type ExperienceItem = {
 
 const experiences: ExperienceItem[] = [
   {
-    role: "Software Engineer Intern",
+    role: "Software Developer Intern",
     company: "CodeQuotient",
     duration: "Feb 2026 – Present",
     description:

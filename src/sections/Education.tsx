@@ -14,7 +14,7 @@ type EducationItem = {
 
 const educationList: EducationItem[] = [
   {
-    institution: "CodeQuotient School of Technology",
+    institution: "CQST College",
     degree: "UG Program in Software Engineering",
     duration: "2024 – Present",
     description:

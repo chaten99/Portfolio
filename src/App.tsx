@@ -16,7 +16,7 @@ import Projects from "./sections/Projects";
 import Experience from "./sections/Experience";
 import Education from "./sections/Education";
 import Achievements from "./sections/Achievements";
-import Testimonials from "./sections/Testimonials";
+// import Testimonials from "./sections/Testimonials";
 import Contact from "./sections/Contact";
 import Footer from "./sections/Footer";
 
@@ -65,7 +65,7 @@ function Site() {
         <Experience />
         <Education />
         <Achievements />
-        <Testimonials />
+        {/* <Testimonials /> */}
         <Contact />
       </main>
       <Footer />
